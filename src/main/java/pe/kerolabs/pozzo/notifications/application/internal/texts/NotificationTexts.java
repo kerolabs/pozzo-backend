@@ -92,7 +92,7 @@ public final class NotificationTexts {
     }
 
     public static NotificationContent reviewRequired(String memberName, String groupName, UUID groupId) {
-        return content("Comprobante por revisar", "%s subió un comprobante con diferencias en %s."
+        return content("Comprobante por revisar", "%s registró un aporte que necesita tu revisión en %s."
                 .formatted(memberName, groupName), "pozzo://groups/%s/reviews".formatted(groupId));
     }
 

@@ -45,7 +45,8 @@ public record RegisterContributionResource(
         @NotNull
         ReceiptSource source,
         @Schema(description = "What the application read from the receipt before the member could change it; any "
-                + "difference sends the contribution to the organizer's review", nullable = true)
+                + "difference sends the contribution to the organizer's review. Without it the data counts as "
+                + "typed by hand and the contribution also goes to review", nullable = true)
         @Valid
         ReadReceiptResource readByApp) {
 
