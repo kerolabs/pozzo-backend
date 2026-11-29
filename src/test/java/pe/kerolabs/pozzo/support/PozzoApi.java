@@ -131,7 +131,17 @@ public class PozzoApi {
     }
 
     /** The receipt of a contribution as the application sends it after reading it on the phone. */
+    /** A receipt the application read and the member confirmed without changes. */
     public static Map<String, Object> receipt(String operationNumber, double amount, String payee) {
+        var paidAt = LocalDate.now().toString();
+        return Map.of("operationNumber", operationNumber, "payeeName", payee, "amount", amount,
+                "paidAt", paidAt, "source", "YAPE",
+                "readByApp", Map.of("operationNumber", operationNumber, "payeeName", payee, "amount", amount,
+                        "paidAt", paidAt));
+    }
+
+    /** A receipt whose data the member wrote because the application did not read it. */
+    public static Map<String, Object> receiptTypedByHand(String operationNumber, double amount, String payee) {
         return Map.of("operationNumber", operationNumber, "payeeName", payee, "amount", amount,
                 "paidAt", LocalDate.now().toString(), "source", "YAPE");
     }
