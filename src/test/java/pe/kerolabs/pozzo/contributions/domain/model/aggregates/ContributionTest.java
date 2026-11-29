@@ -47,9 +47,10 @@ class ContributionTest {
                 ReceiptSource.YAPE);
     }
 
+    /** A receipt registered as the application read it. */
     private Contribution register(PaymentReceipt receipt) {
         return Contribution.fromReceipt(cycleId, periodId, membershipId, accountId, receipt, EXPECTED, CUTOFF,
-                "Anna Weber", null, NOW);
+                "Anna Weber", receipt, NOW);
     }
 
     @Test
@@ -210,6 +211,26 @@ class ContributionTest {
         assertThat(contribution.getStatus()).isEqualTo(ContributionStatus.INCONSISTENT);
         assertThat(contribution.getInconsistencies()).containsExactly(
                 new Inconsistency(Inconsistency.EDITED_AMOUNT, "S/ 150.00", "S/ 200.00"));
+    }
+
+    @Test
+    void aReceiptTypedByHandGoesToReviewEvenWhenItMatches() {
+        var contribution = Contribution.fromReceipt(cycleId, periodId, membershipId, accountId,
+                receipt("200", "Anna Weber", "2026-10-08"), EXPECTED, CUTOFF, "Anna Weber", null, NOW);
+
+        assertThat(contribution.getStatus()).isEqualTo(ContributionStatus.INCONSISTENT);
+        assertThat(contribution.getInconsistencies()).containsExactly(
+                new Inconsistency(Inconsistency.TYPED_BY_HAND, "", ""));
+        assertThat(contribution.domainEvents()).singleElement().isInstanceOf(InconsistencyDetectedEvent.class);
+    }
+
+    @Test
+    void aReceiptTypedByHandKeepsTheFieldsThatDoNotMatch() {
+        var contribution = Contribution.fromReceipt(cycleId, periodId, membershipId, accountId,
+                receipt("150", "Anna Weber", "2026-10-08"), EXPECTED, CUTOFF, "Anna Weber", null, NOW);
+
+        assertThat(contribution.getInconsistencies()).extracting(Inconsistency::field)
+                .containsExactly(Inconsistency.AMOUNT, Inconsistency.TYPED_BY_HAND);
     }
 
     @Test

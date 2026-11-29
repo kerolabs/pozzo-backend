@@ -64,7 +64,8 @@ public class Contribution extends AbstractDomainAggregateRoot<Contribution> {
      * @param cutoffDate     the last day to pay
      * @param payeeName      who must appear as recipient
      * @param readByApp      what the application read from the receipt before the member could change it; any
-     *                       difference sends the contribution to review. Null when the client does not send it.
+     *                       difference sends the contribution to review. Null when the application did not read
+     *                       the receipt: the member wrote the data, so the contribution also goes to review.
      */
     public static Contribution fromReceipt(UUID cycleId, UUID periodId, UUID membershipId, UUID accountId,
                                            PaymentReceipt receipt, Money expectedAmount, LocalDate cutoffDate,
@@ -85,6 +86,10 @@ public class Contribution extends AbstractDomainAggregateRoot<Contribution> {
         }
         if (readByApp != null) {
             contribution.inconsistencies.addAll(editsOf(readByApp, receipt));
+        } else {
+            // US24: data the member wrote without the application reading the receipt waits for the organizer,
+            // even when it matches what is expected.
+            contribution.inconsistencies.add(new Inconsistency(Inconsistency.TYPED_BY_HAND, "", ""));
         }
         if (contribution.inconsistencies.isEmpty()) {
             contribution.status = ContributionStatus.VALIDATED;

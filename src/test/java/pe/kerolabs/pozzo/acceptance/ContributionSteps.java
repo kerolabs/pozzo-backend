@@ -59,6 +59,16 @@ public class ContributionSteps {
         }
     }
 
+    @When("{string} registers a receipt of S\\/ {int} paid to {string} typed by hand")
+    public void registersAReceiptTypedByHand(String name, int amount, String payee) {
+        var response = api.post("/api/v1/periods/" + currentPeriodId() + "/contributions", state.member(name),
+                PozzoApi.receiptTypedByHand("09123344", amount, payee));
+        state.keepResponse(response);
+        if (response.status() == 201) {
+            state.keepContribution(name, response.text("$.id"));
+        }
+    }
+
     @Then("{string} can register a receipt of S\\/ {int} paid to {string} with the operation {string}")
     public void canRegisterAReceipt(String name, int amount, String payee, String operation) {
         registersAReceipt(name, amount, payee, operation);

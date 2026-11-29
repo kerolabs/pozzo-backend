@@ -53,6 +53,11 @@ Feature: TS05 Contributions and receipts service
     And "Sofia Gonzales" no longer appears as paid in the pot
     And the organizer sees no contribution reviewed in the period
 
+  Scenario: A receipt typed by hand goes to review even when it matches
+    When "Sofia Gonzales" registers a receipt of S/ 200 paid to "Anna Weber" typed by hand
+    Then the service responds 201 Created
+    And the contribution is in status "INCONSISTENT"
+
   Scenario: A receipt corrected by hand goes to review
     When "Sofia Gonzales" registers a receipt of S/ 200 paid to "Anna Weber" that the application read as S/ 150
     Then the service responds 201 Created
