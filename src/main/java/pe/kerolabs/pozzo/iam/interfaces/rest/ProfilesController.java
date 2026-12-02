@@ -32,6 +32,7 @@ import pe.kerolabs.pozzo.shared.application.result.ApplicationError;
 import pe.kerolabs.pozzo.shared.interfaces.rest.resources.ErrorResource;
 import pe.kerolabs.pozzo.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import pe.kerolabs.pozzo.shared.interfaces.rest.transform.ResponseEntityAssembler;
+import pe.kerolabs.pozzo.shared.interfaces.rest.transform.UploadedImageTypes;
 
 import java.io.IOException;
 
@@ -95,8 +96,9 @@ public class ProfilesController {
     })
     public ResponseEntity<?> changePhoto(@AuthenticationPrincipal AuthenticatedMember member,
                                          @RequestPart("photo") MultipartFile photo) throws IOException {
+        var content = photo.getBytes();
         var result = accountCommandService.handle(
-                new ChangeProfilePhotoCommand(member.accountId(), photo.getBytes(), photo.getContentType()));
+                new ChangeProfilePhotoCommand(member.accountId(), content, UploadedImageTypes.typeOf(content)));
         return ResponseEntityAssembler.toResponseEntityFromResult(
                 result, ProfileResourceFromEntityAssembler::toResourceFromEntity, HttpStatus.OK);
     }

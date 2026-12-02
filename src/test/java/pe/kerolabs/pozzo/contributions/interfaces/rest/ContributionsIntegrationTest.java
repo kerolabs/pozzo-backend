@@ -80,4 +80,35 @@ class ContributionsIntegrationTest {
         assertThat(api.get("/api/v1/members/me/notifications", anna).<List<String>>read("$[*].body"))
                 .anyMatch(body -> body.contains("Sofia Gonzales"));
     }
+
+    @Test
+    void aReceiptImageIsKeptWhenTheAppDoesNotDeclareItsType() {
+        var anna = api.signUp("Anna Weber");
+        var sofia = api.signUp("Sofia Gonzales");
+        var group = api.startedGroup(anna, sofia);
+        var registered = api.post("/api/v1/periods/" + group.periodId() + "/contributions", sofia,
+                receipt("04581273", 200, "Anna Weber"));
+        var path = "/api/v1/contributions/" + registered.text("$.id") + "/receipt-image";
+        var jpeg = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10};
+
+        var kept = api.upload(path, sofia, jpeg, "application/octet-stream");
+
+        assertThat(kept.status()).as(kept.body()).isEqualTo(200);
+        assertThat(kept.<Boolean>read("$.hasReceiptImage")).isTrue();
+        assertThat(api.get(path, anna).text("$.url")).isNotBlank();
+    }
+
+    @Test
+    void aFileThatIsNotAnImageIsRejectedEvenIfItClaimsToBeOne() {
+        var anna = api.signUp("Anna Weber");
+        var sofia = api.signUp("Sofia Gonzales");
+        var group = api.startedGroup(anna, sofia);
+        var registered = api.post("/api/v1/periods/" + group.periodId() + "/contributions", sofia,
+                receipt("04581273", 200, "Anna Weber"));
+        var path = "/api/v1/contributions/" + registered.text("$.id") + "/receipt-image";
+
+        var rejected = api.upload(path, sofia, "%PDF-1.7".getBytes(), "image/jpeg");
+
+        assertThat(rejected.status()).isEqualTo(400);
+    }
 }
