@@ -31,6 +31,7 @@ import pe.kerolabs.pozzo.shared.application.result.ApplicationError;
 import pe.kerolabs.pozzo.shared.interfaces.rest.resources.ErrorResource;
 import pe.kerolabs.pozzo.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import pe.kerolabs.pozzo.shared.interfaces.rest.transform.ResponseEntityAssembler;
+import pe.kerolabs.pozzo.shared.interfaces.rest.transform.UploadedImageTypes;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -112,8 +113,9 @@ public class PeriodsController {
     public ResponseEntity<?> attachPayoutProof(@AuthenticationPrincipal AuthenticatedMember member,
                                                @PathVariable UUID periodId,
                                                @RequestPart("image") MultipartFile image) throws IOException {
+        var content = image.getBytes();
         var result = cycleCommandService.handle(new AttachPayoutProofCommand(periodId, member.accountId(),
-                image.getBytes(), image.getContentType()));
+                content, UploadedImageTypes.typeOf(content)));
         return ResponseEntityAssembler.toResponseEntityFromResult(result,
                 period -> new PayoutProofResource(period.getId(), period.hasPayoutProof()), HttpStatus.OK);
     }

@@ -50,6 +50,7 @@ import pe.kerolabs.pozzo.shared.application.result.ApplicationError;
 import pe.kerolabs.pozzo.shared.interfaces.rest.resources.ErrorResource;
 import pe.kerolabs.pozzo.shared.interfaces.rest.transform.ErrorResponseAssembler;
 import pe.kerolabs.pozzo.shared.interfaces.rest.transform.ResponseEntityAssembler;
+import pe.kerolabs.pozzo.shared.interfaces.rest.transform.UploadedImageTypes;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -246,8 +247,9 @@ public class ContributionsController {
     public ResponseEntity<?> attachReceiptImage(@AuthenticationPrincipal AuthenticatedMember member,
                                                 @PathVariable UUID contributionId,
                                                 @RequestPart("image") MultipartFile image) throws IOException {
+        var content = image.getBytes();
         var result = contributionCommandService.handle(new AttachReceiptImageCommand(
-                contributionId, member.accountId(), image.getBytes(), image.getContentType()));
+                contributionId, member.accountId(), content, UploadedImageTypes.typeOf(content)));
         return ResponseEntityAssembler.toResponseEntityFromResult(result, contribution -> toResource(contribution, member), HttpStatus.OK);
     }
 
